@@ -2,7 +2,7 @@ include: package:lints/recommended.yaml
 
 analyzer:
   exclude:
-    - flutter_kit/**
+    - lib/ui_kits/flutter/**
   language:
     strict-casts: true
     strict-raw-types: false

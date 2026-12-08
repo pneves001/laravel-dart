@@ -448,7 +448,7 @@ dependencies:
   flutter:
     sdk: flutter
   laravel_dart_flutter:
-    path: ../flutter_kit
+    path: ../lib/ui_kits/flutter
 ''';
 
   static String _flutterBackendConfig({
