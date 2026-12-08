@@ -133,10 +133,32 @@ npm run dev
 
 #### A. Enable the Flutter API backend kit on your server
 
-In `lib/routes/web.dart` (or `lib/bootstrap/app.dart`), register the headless Flutter endpoints (`UiKitKind.flutter`) and ensure `CreateUiKitTablesMigration()` runs:
+In `lib/database/migrations/migration_registry.dart`, include `CreateUiKitTablesMigration()`:
+
+```dart
+List<Migration> appMigrations() => [
+      CreateUsersTable(),
+      CreateCacheTable(),
+      CreateJobsTable(),
+      CreateUiKitTablesMigration(),
+    ];
+```
+
+In `lib/bootstrap/app.dart` (after `Application.configure(...).create()`), register the headless Flutter endpoints (`UiKitKind.flutter`):
 
 ```dart
 UiKitRoutes.register(app, kit: UiKitKind.flutter);
+```
+
+Then run migrations and start the backend (and optionally Reverb):
+
+```bash
+cd laravel-dart
+dart run bin/artisan.dart key:generate
+dart run bin/artisan.dart migrate
+dart run bin/artisan.dart serve --port=8000
+# Optional realtime WebSocket server:
+dart run bin/artisan.dart reverb:start
 ```
 
 #### B. Fetch Flutter Kit dependencies
@@ -146,7 +168,7 @@ cd laravel-dart/lib/ui_kits/flutter
 flutter pub get
 ```
 
-#### C. Scaffold and run an end-to-end Flutter client app
+#### C. Scaffold and run a new Flutter client app
 
 From `laravel-dart/`:
 
@@ -157,7 +179,11 @@ flutter pub get
 flutter run
 ```
 
-Or add `laravel_dart_flutter` to an existing Flutter project's `pubspec.yaml`:
+> **Emulator networking tip:** Use `http://127.0.0.1:8000` on macOS desktop, iOS Simulator, and Chrome. On an **Android Emulator**, use `http://10.0.2.2:8000` (and `reverbHost: '10.0.2.2'`).
+
+#### D. Add to an existing Flutter project & customize
+
+Add `laravel_dart_flutter` to your Flutter project's `pubspec.yaml`:
 
 ```yaml
 dependencies:
@@ -165,7 +191,7 @@ dependencies:
     path: ../lib/ui_kits/flutter
 ```
 
-And launch `LaravelApp` in `lib/main.dart`:
+Launch `LaravelApp` in `lib/main.dart` with optional custom navigation tabs (`extraPages`), a custom `authenticatedBuilder`, and a persistent `TokenStore`:
 
 ```dart
 import 'package:flutter/material.dart';
@@ -173,16 +199,47 @@ import 'package:laravel_dart_flutter/laravel_dart_flutter.dart';
 
 void main() {
   runApp(
-    const LaravelApp(
-      title: 'Laravel Dart',
+    LaravelApp(
+      title: 'My App',
       baseUrl: 'http://127.0.0.1:8000',
       reverbHost: '127.0.0.1',
       reverbPort: 8080,
       reverbAppKey: 'laravel-key',
+      // Optional: plug in flutter_secure_storage / shared_preferences via TokenStore
+      // tokenStore: MySecureTokenStore(),
+      extraPages: [
+        LaravelNavPage(
+          label: 'Orders',
+          icon: Icons.receipt_long,
+          builder: (context) => const Center(child: Text('Custom App Screen')),
+        ),
+      ],
+      // Optional: override the default LaravelDashboardShell completely once logged in:
+      // authenticatedBuilder: (context, auth, reverb) => MyHome(auth: auth, reverb: reverb),
     ),
   );
 }
 ```
+
+#### E. Using `LaravelClient` & `LaravelReverbClient` standalone
+
+- **Persistent Tokens (`TokenStore`)**: By default `LaravelClient` uses `MemoryTokenStore`. Implement `TokenStore` (`read()`, `write()`, `clear()`) backed by `flutter_secure_storage` or `shared_preferences` to keep users signed in across app restarts.
+- **Direct API calls**:
+  ```dart
+  final client = LaravelClient(baseUrl: 'http://127.0.0.1:8000');
+  await client.login(email: 'ada@example.com', password: 'password123');
+  final user = await client.currentUser();
+  final teams = await client.listTeams();
+  ```
+- **Realtime WebSocket events**:
+  ```dart
+  final reverb = LaravelReverbClient(host: '127.0.0.1', port: 8080, appKey: 'laravel-key');
+  await reverb.connect();
+  reverb.subscribe('orders');
+  reverb.events.listen((event) {
+    print('${event.event} on ${event.channel}: ${event.data}');
+  });
+  ```
 
 ---
 
