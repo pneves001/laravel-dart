@@ -1,0 +1,29 @@
+name: laravel_dart
+description: A Dart port of the Laravel 13 framework and skeleton application.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  args: ^2.6.0
+  crypto: ^3.0.6
+  encrypt: ^5.0.3
+  meta: ^1.16.0
+  mongo_dart: ^0.10.10
+  mssql_dart: ^1.0.0
+  mysql_client: ^0.0.27
+  path: ^1.9.1
+  postgres: ^3.7.1
+  redis: ^4.1.0
+  shelf: ^1.4.2
+  shelf_router: ^1.1.4
+  shelf_web_socket: ^3.0.0
+  sqlite3: ^2.7.5
+  uuid: ^4.5.1
+  web_socket_channel: ^3.0.3
+
+dev_dependencies:
+  lints: ^5.1.1
+  test: ^1.25.15

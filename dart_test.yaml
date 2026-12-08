@@ -1,0 +1,6 @@
+paths:
+  - test/
+
+reporter: expanded
+
+concurrency: 4

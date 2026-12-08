@@ -1,0 +1,22 @@
+name: laravel_dart_flutter
+description: Flutter UI Kit and client SDK for end-to-end Laravel Dart applications (Auth, 2FA, Teams, Settings, API Tokens, Reverb).
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  crypto: ^3.0.6
+  flutter:
+    sdk: flutter
+  http: ^1.2.2
+  web_socket_channel: ^3.0.3
+
+dev_dependencies:
+  flutter_lints: ^5.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
