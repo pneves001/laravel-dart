@@ -1,0 +1,3 @@
+class GateFacade {
+  GateFacade._();
+}
